@@ -1,5 +1,7 @@
 ﻿using System.Diagnostics;
+using System.IO.Hashing;
 using System.Runtime.Versioning;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
@@ -393,6 +395,163 @@ public class FileInfoEx : FileSystemInfoEx
         InternalFileInfo.MoveTo(dest.FullName, overwrite);
         dest.Refresh();
     }
+
+
+
+
+    public byte[] ComputeHash(HashAlgorithm hashAlgorithm)
+    {
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.Open,
+            Access = FileAccess.Read,
+            Share = FileShare.Read,
+            Options = FileOptions.SequentialScan
+        };
+        using var fs = new FileStream(InternalFileInfo.FullName, options);
+        
+        return hashAlgorithm.ComputeHash(fs);
+    }
+
+    public string ComputeHashString(HashAlgorithm hashAlgorithm)
+    {
+        var hash = ComputeHash(hashAlgorithm);
+#if NET9_0_OR_GREATER
+        return Convert.ToHexStringLower(hash);
+#else
+        return Convert.ToHexString(hash).ToLowerInvariant();
+#endif
+    }
+
+    public async Task<byte[]> ComputeHashAsync(HashAlgorithm hashAlgorithm, CancellationToken cancellationToken = default)
+    {
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.Open,
+            Access = FileAccess.Read,
+            Share = FileShare.Read,
+            Options = FileOptions.SequentialScan | FileOptions.Asynchronous
+        };
+
+        var fs = new FileStream(InternalFileInfo.FullName, options);
+        await using (fs.ConfigureAwait(false))
+        {
+            return await hashAlgorithm.ComputeHashAsync(fs, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    public async Task<string> ComputeHashStringAsync(HashAlgorithm hashAlgorithm, CancellationToken cancellationToken = default)
+    {
+        var hash = await ComputeHashAsync(hashAlgorithm, cancellationToken).ConfigureAwait(false);
+#if NET9_0_OR_GREATER
+        return Convert.ToHexStringLower(hash);
+#else
+        return Convert.ToHexString(hash).ToLowerInvariant();
+#endif
+    }
+
+    public byte[] ComputeHash(NonCryptographicHashAlgorithm hashAlgorithm)
+    {
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.Open,
+            Access = FileAccess.Read,
+            Share = FileShare.Read,
+            Options = FileOptions.SequentialScan
+        };
+        using var fs = new FileStream(InternalFileInfo.FullName, options);
+        
+        hashAlgorithm.Append(fs);
+        return hashAlgorithm.GetCurrentHash();
+    }
+
+    public int ComputeHash(NonCryptographicHashAlgorithm hashAlgorithm, Span<byte> destination)
+    {
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.Open,
+            Access = FileAccess.Read,
+            Share = FileShare.Read,
+            Options = FileOptions.SequentialScan
+        };
+        using var fs = new FileStream(InternalFileInfo.FullName, options);
+        
+        hashAlgorithm.Append(fs);
+        return hashAlgorithm.GetCurrentHash(destination);
+    }
+
+    public string ComputeHashString(NonCryptographicHashAlgorithm hashAlgorithm)
+    {
+        var hash = ComputeHash(hashAlgorithm);
+#if NET9_0_OR_GREATER
+        return Convert.ToHexStringLower(hash);
+#else
+        return Convert.ToHexString(hash).ToLowerInvariant();
+#endif
+    }
+
+    public async Task<byte[]> ComputeHashAsync(NonCryptographicHashAlgorithm hashAlgorithm, CancellationToken cancellationToken = default)
+    {
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.Open,
+            Access = FileAccess.Read,
+            Share = FileShare.Read,
+            Options = FileOptions.SequentialScan | FileOptions.Asynchronous
+        };
+        var fs = new FileStream(InternalFileInfo.FullName, options);
+        await using (fs.ConfigureAwait(false))
+        {
+            await hashAlgorithm.AppendAsync(fs, cancellationToken).ConfigureAwait(false);
+            hashAlgorithm.Append(fs);
+            return hashAlgorithm.GetCurrentHash();
+        }
+    }
+
+    public async Task<string> ComputeHashStringAsync(NonCryptographicHashAlgorithm hashAlgorithm, CancellationToken cancellationToken = default)
+    {
+        var hash = await ComputeHashAsync(hashAlgorithm, cancellationToken).ConfigureAwait(false);
+#if NET9_0_OR_GREATER
+        return Convert.ToHexStringLower(hash);
+#else
+        return Convert.ToHexString(hash).ToLowerInvariant();
+#endif
+    }
+
+    // Convenience
+
+    public string ComputeMD5Hash()
+    {
+        using var alg = MD5.Create();
+        return ComputeHashString(alg);
+    }
+
+    public async Task<string> ComputeMD5Async(CancellationToken cancellationToken = default)
+    {
+        using var alg = MD5.Create();
+        return await ComputeHashStringAsync(alg, cancellationToken).ConfigureAwait(false);
+    }
+
+    public string ComputeSHA256Hash()
+    {
+        using var alg = SHA256.Create();
+        return ComputeHashString(alg);
+    }
+
+    public async Task<string> ComputeSHA256HashAsync(CancellationToken cancellationToken = default)
+    {
+        using var alg = SHA256.Create();
+        return await ComputeHashStringAsync(alg, cancellationToken).ConfigureAwait(false);
+    }
+
+    public string ComputeCrc32() => ComputeHashString(new Crc32());
+
+    public Task<string> ComputeCrc32Async(CancellationToken cancellationToken = default)
+        => ComputeHashStringAsync(new Crc32(), cancellationToken);
+
+
+
+
 
 
 
