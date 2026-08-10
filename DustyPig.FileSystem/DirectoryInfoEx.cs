@@ -40,7 +40,7 @@ public class DirectoryInfoEx : FileSystemInfoEx
     /// <inheritdoc cref="DirectoryInfo.CreateSubdirectory(string)">
     public DirectoryInfoEx CreateSubdirectory(string path) => InternalDirectoryInfo.CreateSubdirectory(path);
 
-    /
+    
     public void Delete(bool recursive) => InternalDirectoryInfo.Delete(recursive);
 
     public IEnumerable<DirectoryInfoEx> EnumerateDirectories()
