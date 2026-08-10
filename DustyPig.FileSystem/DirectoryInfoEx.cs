@@ -432,15 +432,23 @@ public class DirectoryInfoEx : FileSystemInfoEx
 
         while (q.TryDequeue(out var curDir))
         {
-            curDir.Refresh();
-            if (!curDir.Exists)
-                continue;
+            //To catch and skip scanning errors,
+            //Hold a list of things to yield return outside of the try/catch block
+            //Not true enumerating, but it works
+            List<FileInfoEx> files = [];
+            try
+            {
+                curDir.Refresh();
 
-            if (searchOption == SearchOption.AllDirectories)
-                foreach (var subDir in curDir.GetDirectories())
-                    q.Enqueue(subDir);
+                if (searchOption == SearchOption.AllDirectories)
+                    foreach (var subDir in curDir.GetDirectories())
+                        q.Enqueue(subDir);
 
-            foreach (var file in curDir.GetFiles(searchPattern))
+                files.AddRange(curDir.GetFiles(searchPattern));
+            }
+            catch { }
+
+            foreach (var file in files)
                 yield return file;
         }
     }
@@ -467,15 +475,23 @@ public class DirectoryInfoEx : FileSystemInfoEx
 
         while (q.TryDequeue(out var curDir))
         {
-            curDir.Refresh();
-            if (!curDir.Exists)
-                continue;
+            //To catch and skip scanning errors,
+            //Hold a list of things to yield return outside of the try/catch block
+            //Not true enumerating, but it works
+            List<DirectoryInfoEx> dirs = [];
+            try
+            {
+                curDir.Refresh();
 
-            if (searchOption == SearchOption.AllDirectories)
-                foreach (var subDir in curDir.GetDirectories())
-                    q.Enqueue(subDir);
+                if (searchOption == SearchOption.AllDirectories)
+                    foreach (var subDir in curDir.GetDirectories())
+                        q.Enqueue(subDir);
 
-            foreach (var subDir in curDir.GetDirectories(searchPattern))
+                dirs.AddRange(curDir.GetDirectories(searchPattern));
+            }
+            catch { }
+
+            foreach (var subDir in dirs)
                 yield return subDir;
         }
     }
@@ -501,16 +517,24 @@ public class DirectoryInfoEx : FileSystemInfoEx
 
         while (q.TryDequeue(out var curDir))
         {
-            curDir.Refresh();
-            if (!curDir.Exists)
-                continue;
+            //To catch and skip scanning errors,
+            //Hold a list of things to yield return outside of the try/catch block
+            //Not true enumerating, but it works
+            List<FileSystemInfoEx> fsos = [];
+            try
+            {
+                curDir.Refresh();
 
-            if (searchOption == SearchOption.AllDirectories)
-                foreach (var subDir in curDir.GetDirectories())
-                    q.Enqueue(subDir);
+                if (searchOption == SearchOption.AllDirectories)
+                    foreach (var subDir in curDir.GetDirectories())
+                        q.Enqueue(subDir);
 
-            foreach (var subDir in curDir.GetFileSystemInfos(searchPattern))
-                yield return subDir;
+                fsos.AddRange(curDir.GetFileSystemInfos(searchPattern));
+            }
+            catch { }
+
+            foreach (var fso in fsos)
+                yield return fso;
         }
     }
 
