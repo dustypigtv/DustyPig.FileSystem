@@ -7,8 +7,9 @@
 		<Nullable>enable</Nullable>
 		<RootNamespace>System.IO</RootNamespace>
 		<NeutralLanguage>en-US</NeutralLanguage>
-		<NoWarn>$(NoWarn);1591;1570;1573</NoWarn>
+		<NoWarn>$(NoWarn);1591;1570;1573;1574</NoWarn>
 		<Version>1</Version>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
@@ -19,7 +20,6 @@
 		<RepositoryUrl>https://github.com/dustypigtv/DustyPig.FileSystem.git</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<IncludeSymbols>true</IncludeSymbols>
