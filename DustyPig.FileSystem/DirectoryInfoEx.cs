@@ -93,29 +93,25 @@ public class DirectoryInfoEx : FileSystemInfoEx
     public IEnumerable<FileSystemInfoEx> EnumerateFileSystemInfos()
     {
         foreach (var fsi in InternalDirectoryInfo.EnumerateFileSystemInfos())
-            if (fsi.Attributes.HasFlag(FileAttributes.Directory))
-                yield return new DirectoryInfoEx(fsi.FullName);
+            yield return new DirectoryInfoEx(fsi.FullName);
     }
 
     public IEnumerable<FileSystemInfoEx> EnumerateFileSystemInfos(string searchPattern)
     {
         foreach (var fsi in InternalDirectoryInfo.EnumerateFileSystemInfos(searchPattern))
-            if (fsi.Attributes.HasFlag(FileAttributes.Directory))
-                yield return new DirectoryInfoEx(fsi.FullName);
+            yield return new DirectoryInfoEx(fsi.FullName);
     }
 
     public IEnumerable<FileSystemInfoEx> EnumerateFileSystemInfos(string searchPattern, SearchOption searchOption)
     {
         foreach (var fsi in InternalDirectoryInfo.EnumerateFileSystemInfos(searchPattern, searchOption))
-            if (fsi.Attributes.HasFlag(FileAttributes.Directory))
-                yield return new DirectoryInfoEx(fsi.FullName);
+            yield return new DirectoryInfoEx(fsi.FullName);
     }
 
     public IEnumerable<FileSystemInfoEx> EnumerateFileSystemInfos(string searchPattern, EnumerationOptions enumerationOptions)
     {
         foreach (var fsi in InternalDirectoryInfo.EnumerateFileSystemInfos(searchPattern, enumerationOptions))
-            if (fsi.Attributes.HasFlag(FileAttributes.Directory))
-                yield return new DirectoryInfoEx(fsi.FullName);
+            yield return new DirectoryInfoEx(fsi.FullName);
     }
 
 
