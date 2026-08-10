@@ -1,5 +1,4 @@
-﻿using System.Diagnostics;
-using System.IO.Hashing;
+﻿using System.IO.Hashing;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
@@ -7,6 +6,7 @@ using System.Text.Json;
 
 namespace System.IO;
 
+/// <inheritdoc/>
 public class FileInfoEx : FileSystemInfoEx
 {
     public FileInfoEx(FileInfo fileInfo) : base(fileInfo) { }
@@ -15,82 +15,137 @@ public class FileInfoEx : FileSystemInfoEx
 
     public static implicit operator FileInfoEx(FileInfo val) => new(val);
 
-    //public static implicit operator FileInfoEx(string val) => new(val);
-
     public static implicit operator FileInfo(FileInfoEx val) => val.InternalFileInfo;
-
-    //public static implicit operator string(FileInfoEx val) => val.FullName;
 
     public FileInfo InternalFileInfo => (FileInfo)InternalFileSystemInfo;
 
-
+    /// <inheritdoc cref="FileInfo.AppendText"/>
     public StreamWriter AppendText() => InternalFileInfo.AppendText();
 
+    /// <inheritdoc cref="FileInfo.CopyTo(string)"/>
     public FileInfo CopyTo(string destFileName) => InternalFileInfo.CopyTo(destFileName);
 
+    /// <inheritdoc cref="FileInfo.CopyTo(string, bool)"/>
     public FileInfo CopyTo(string destFileName, bool overwrite) => InternalFileInfo.CopyTo(destFileName, overwrite);
 
+    /// <inheritdoc cref="FileInfo.Create()"/>
     public FileStream Create() => InternalFileInfo.Create();
 
+    /// <summary>
+    /// Creates a new file stream, ensuring it is created with the specified properties and security settings.
+    /// </summary>
+    /// <param name="mode">One of the enumeration values that specifies how the operating system should open a file</param>
+    /// <param name="rights">One of the enumeration values that defines the access rights to use when creating access and audit rules</param>
+    /// <param name="share">One of the enumeration values for controlling the kind of access other file stream objects can have to the same file</param>
+    /// <param name="bufferSize">The number of bytes buffered for reads and writes to the file</param>
+    /// <param name="options">One of the enumeration values that describes how to create or overwrite the file</param>
+    /// <param name="fileSecurity">An object that determines the access control and audit security for the file</param>
+    /// <returns>A file stream for the newly created file</returns>
+    /// <exception cref="ArgumentException" />
+    /// <exception cref="ArgumentNullException" />
+    /// <exception cref="ArgumentOutOfRangeException" />
+    /// <exception cref="DirectoryNotFoundException" />
+    /// <exception cref="IOException" />
+    /// <exception cref="UnauthorizedAccessException" />
     [SupportedOSPlatform("windows")]
     public FileStream Create(FileMode mode, Security.AccessControl.FileSystemRights rights, FileShare share, int bufferSize, FileOptions options, Security.AccessControl.FileSecurity? fileSecurity) =>
         InternalFileInfo.Create(mode, rights, share, bufferSize, options, fileSecurity);
 
+    /// <inheritdoc cref="FileInfo.CreateText()"/>
     public StreamWriter CreateText() => InternalFileInfo.CreateText();
 
-    
+    /// <inheritdoc cref="FileInfo.Decrypt()"/>
     [SupportedOSPlatform("windows")]
     public void Decrypt() => InternalFileInfo.Decrypt();
 
+    /// <inheritdoc cref="FileInfo.Directory"/>
     public DirectoryInfoEx? Directory => InternalFileInfo.Directory is null ? null : new(InternalFileInfo.Directory.FullName);
 
+    /// <inheritdoc cref="FileInfo.Directory"/>
     public string? DirectoryName => InternalFileInfo.DirectoryName;
 
-
+    /// <inheritdoc cref="FileInfo.Encrypt()"/>
     [SupportedOSPlatform("windows")]
     public void Encrypt() => InternalFileInfo.Encrypt();
 
+    /// <summary>
+    /// Gets the extension part of the file name, including the leading . even if it is the entire file name, or an empty string if no extension is present.
+    /// </summary>
+    /// <returns>A string containing the <see cref="FileSystemInfo"/> extension</returns>
     public string Extension => InternalFileInfo.Extension;
 
+    /// <summary>
+    /// Returns the security information of a file.
+    /// </summary>
+    /// <returns>The security descriptors of all access control sections of the file</returns>
     [SupportedOSPlatform("windows")]
     public Security.AccessControl.FileSecurity GetAccessControl() => InternalFileInfo.GetAccessControl();
 
+    /// <summary>
+    /// Returns the security information of a file.
+    /// </summary>
+    /// <param name="includeSections">The desired access control sections to retreive from the file</param>
+    /// <returns>The security descriptors of all access control sections of the file</returns>
     [SupportedOSPlatform("windows")]
     public Security.AccessControl.FileSecurity GetAccessControl(Security.AccessControl.AccessControlSections includeSections) => InternalFileInfo.GetAccessControl(includeSections);
 
+    /// <inheritdoc cref="FileInfo.IsReadOnly"/>
     public bool IsReadOnly
     {
         get => InternalFileInfo.IsReadOnly;
         set => InternalFileInfo.IsReadOnly = value;
     }
 
+    /// <inheritdoc cref="FileInfo.Length"/>
     public long Length => InternalFileInfo.Length;
 
+    /// <inheritdoc cref="FileInfo.MoveTo(string)"/>
     public void MoveTo(string destFileName) => InternalFileInfo.MoveTo(destFileName);
 
+    /// <inheritdoc cref="FileInfo.MoveTo(string, bool)"/>
     public void MoveTo(string destFileName, bool overwrite) => InternalFileInfo.MoveTo(destFileName, overwrite);
 
+    /// <inheritdoc cref="FileInfo.Open(FileMode)"/>
     public FileStream Open(FileMode mode) => InternalFileInfo.Open(mode);
 
+    /// <inheritdoc cref="FileInfo.Open(FileMode, FileAccess)"/>
     public FileStream Open(FileMode mode, FileAccess access) => InternalFileInfo.Open(mode, access);
 
+    /// <inheritdoc cref="FileInfo.Open(FileMode, FileAccess, FileShare)"/>
     public FileStream Open(FileMode mode, FileAccess access, FileShare share) => InternalFileInfo.Open(mode, access, share);
 
+    /// <inheritdoc cref="FileInfo.Open(FileStreamOptions)"/>
     public FileStream Open(FileStreamOptions options) => InternalFileInfo.Open(options);
 
+    /// <inheritdoc cref="FileInfo.OpenRead()"/>
     public FileStream OpenRead() => InternalFileInfo.OpenRead();
 
+    /// <inheritdoc cref="FileInfo.OpenText()"/>
     public StreamReader OpenText() => InternalFileInfo.OpenText();
 
+    /// <inheritdoc cref="FileInfo.OpenWrite()"/>
     public FileStream OpenWrite() => InternalFileInfo.OpenWrite();
 
+    /// <inheritdoc cref="FileInfo.Replace(string, string?)"/>
     public FileInfo Replace(string destinationFileName, string? destinationBackupFileName) => InternalFileInfo.Replace(destinationFileName, destinationBackupFileName);
 
+    /// <inheritdoc cref="FileInfo.Replace(string, string?, bool)"/>
     public FileInfo Replace(string destinationFileName, string? destinationBackupFileName, bool ignoreMetadataErrors) => InternalFileInfo.Replace(destinationFileName, destinationBackupFileName, ignoreMetadataErrors);
 
+    /// <summary>
+    /// Change the security attributes of an existing file.
+    /// </summary>
+    /// <param name="fileSecurity">The security information to apply tot he file</param>
+    /// <exception cref="ArgumentNullException" />
     [SupportedOSPlatform("windows")]
     public void SetAccessControl(Security.AccessControl.FileSecurity fileSecurity) => InternalFileInfo.SetAccessControl(fileSecurity);
 
+    /// <summary>
+    /// Returns the original path that was passed to the System.IO.FileInfoEx constructor.
+    /// Use the <see cref="FileSystemInfoEx.FullName"/> or <see cref="FileSystemInfoEx.Name"/> properties
+    /// for the full path or file/directory name instead of this method.
+    /// </summary>
+    /// <returns>The original path that was passed by the user.</returns>
     public override string ToString()
     {
         return InternalFileInfo.ToString();
@@ -104,12 +159,41 @@ public class FileInfoEx : FileSystemInfoEx
     private static readonly JsonSerializerOptions DEFAULT_SERIALIZER_OPTIONS = new() { WriteIndented = true };
 
 #if NET9_0_OR_GREATER
+
+    /// <summary>
+    /// Appends the specified byte array to the end of the file.
+    /// If the file doesn't exist, this method creates a new file.
+    /// </summary>
+    /// <param name="bytes">The bytes to append to the file.</param>
+    /// <exception cref="ArgumentNullException"><see cref="FileSystemInfoEx.FullName"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="bytes"/> is null.</exception>
+    /// <exception cref="ArgumentException"><see cref="FileSystemInfoEx.FullName"/> is empty.</exception>
+    /// <exception cref="PathTooLongException">The specified path, file name, or both exceed the system-defined maximum length.</exception>
+    /// <exception cref="DirectoryNotFoundException">The specified path is invalid (for example, it is on an unmapped drive).</exception>
+    /// <exception cref="IOException">An I/O error occurred while opening the file.</exception>
+    /// <exception cref="UnauthorizedAccessException"><see cref="FileSystemInfoEx.FullName"/> specified a file that is read-only.</exception>
+    /// <exception cref="UnauthorizedAccessException"><see cref="FileSystemInfoEx.FullName"/> specified a file that is hidden.</exception>
+    /// <exception cref="UnauthorizedAccessException"><see cref="FileSystemInfoEx.FullName"/> specified a directory.</exception>
+    /// <exception cref="UnauthorizedAccessException">The caller does not have the required permission.</exception>
+    /// <exception cref="UnauthorizedAccessException">This operation is not supported on the current platform.</exception>
+    /// <exception cref="NotSupportedException"><see cref="FileSystemInfoEx.FullName"/> is in an invalid format.</exception>
     public void AppendAllBytes(byte[] bytes)
     {
         InternalFileInfo.Directory?.Create();
         File.AppendAllBytes(InternalFileInfo.FullName, bytes);
     }
 
+    /// <summary>
+    /// Asynchronously appends the specified byte array to the end of the file at the given path.
+    /// If the file doesn't exist, this method creates a new file. If the operation is canceled, the task will return in a canceled state.
+    /// </summary>
+    /// <param name="bytes">The bytes to append to the file.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests. The default value is <see cref="CancellationToken.None"/>.</param>
+    /// <returns>A task that represents the asynchronous append operation.</returns>
+    /// <exception cref="ArgumentNullException"><see cref="FileSystemInfoEx.FullName"/> is null.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="bytes"/> is null.</exception>
+    /// <exception cref="ArgumentException"><see cref="FileSystemInfoEx.FullName"/> is empty.</exception>
+    /// <exception cref="OperationCanceledException">The cancellation token was canceled. This exception is stored into the returned task.</exception>
     public Task AppendAllBytesAsync(byte[] bytes, CancellationToken cancellationToken = default)
     {
         InternalFileInfo.Directory?.Create();
@@ -117,12 +201,38 @@ public class FileInfoEx : FileSystemInfoEx
     }
 
 
+    /// <summary>
+    /// Appends the specified byte array to the end of the file.
+    /// If the file doesn't exist, this method creates a new file.
+    /// </summary>
+    /// <param name="bytes">The bytes to append to the file.</param>
+    /// <exception cref="ArgumentNullException"><see cref="FileSystemInfoEx.FullName"/> is null.</exception>
+    /// <exception cref="ArgumentException"><see cref="FileSystemInfoEx.FullName"/> is empty.</exception>
+    /// <exception cref="PathTooLongException">The specified path, file name, or both exceed the system-defined maximum length.</exception>
+    /// <exception cref="DirectoryNotFoundException">The specified path is invalid (for example, it is on an unmapped drive).</exception>
+    /// <exception cref="IOException">An I/O error occurred while opening the file.</exception>
+    /// <exception cref="UnauthorizedAccessException"><see cref="FileSystemInfoEx.FullName"/> specified a file that is read-only.</exception>
+    /// <exception cref="UnauthorizedAccessException"><see cref="FileSystemInfoEx.FullName"/> specified a file that is hidden.</exception>
+    /// <exception cref="UnauthorizedAccessException"><see cref="FileSystemInfoEx.FullName"/> specified a directory.</exception>
+    /// <exception cref="UnauthorizedAccessException">The caller does not have the required permission.</exception>
+    /// <exception cref="UnauthorizedAccessException">This operation is not supported on the current platform.</exception>
+    /// <exception cref="NotSupportedException"><see cref="FileSystemInfoEx.FullName"/> is in an invalid format.</exception>
     public void AppendAllBytes(ReadOnlySpan<byte> bytes)
     {
         InternalFileInfo.Directory?.Create();
         File.AppendAllBytes(InternalFileInfo.FullName, bytes);
     }
 
+    /// <summary>
+    /// Asynchronously appends the specified byte array to the end of the file.
+    /// If the file doesn't exist, this method creates a new file. If the operation is canceled, the task will return in a canceled state.
+    /// </summary>
+    /// <param name="bytes">The bytes to append to the file.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests. The default value is <see cref="CancellationToken.None"/>.</param>
+    /// <returns>A task that represents the asynchronous append operation.</returns>
+    /// <exception cref="ArgumentNullException"><see cref="FileSystemInfoEx.FullName"/> is null.</exception>
+    /// <exception cref="ArgumentException"><see cref="FileSystemInfoEx.FullName"/> is empty.</exception>
+    /// <exception cref="OperationCanceledException">The cancellation token was canceled. This exception is stored into the returned task.</exception>
     public Task AppendAllBytesAsync(ReadOnlyMemory<byte> bytes, CancellationToken cancellationToken = default)
     {
         InternalFileInfo.Directory?.Create();
@@ -156,12 +266,43 @@ public class FileInfoEx : FileSystemInfoEx
     }
 
 #if NET9_0_OR_GREATER
+
+    /// <summary>
+    /// Appends the specified string to the file, creating the file if it does not already exist.
+    /// </summary>
+    /// <param name="contents">The characters to write to the file.</param>
+    /// <param name="encoding">The encoding to apply to the string.</param>
+    /// <exception cref="ArgumentNullException"><see cref="FileSystemInfoEx.FullName"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException"><see cref="FileSystemInfoEx.FullName"/> is empty.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="encoding"/> is <see langword="null"/>.</exception>
+    /// <exception cref="PathTooLongException">The specified path, file name, or both exceed the system-defined maximum length.</exception>
+    /// <exception cref="DirectoryNotFoundException">The specified path is invalid (for example, it is on an unmapped drive).</exception>
+    /// <exception cref="IOException">An I/O error occurred while opening the file.</exception>
+    /// <exception cref="UnauthorizedAccessException"><see cref="FileSystemInfoEx.FullName"/> specified a file that is read-only.</exception>
+    /// <exception cref="UnauthorizedAccessException"><see cref="FileSystemInfoEx.FullName"/> specified a file that is hidden.</exception>
+    /// <exception cref="UnauthorizedAccessException"><see cref="FileSystemInfoEx.FullName"/> specified a directory.</exception>
+    /// <exception cref="UnauthorizedAccessException">This operation is not supported on the current platform.</exception>
+    /// <exception cref="UnauthorizedAccessException">The caller does not have the required permission.</exception>
+    /// <exception cref="NotSupportedException"><see cref="FileSystemInfoEx.FullName"/> is in an invalid format.</exception>
+    /// <remarks>
+    /// Given a string and a file path, this method opens the specified file, appends the string to the end of the file using the specified encoding,
+    /// and then closes the file. The file handle is guaranteed to be closed by this method, even if exceptions are raised. The method creates the file
+    /// if it doesn't exist, but it doesn't create new directories. Therefore, the value of the path parameter must contain existing directories.
+    /// </remarks>
     public void AppendAllText(ReadOnlySpan<char> contents, Encoding? encoding = null)
     {
         InternalFileInfo.Directory?.Create();
         File.AppendAllText(InternalFileInfo.FullName, contents, encoding ?? DEFAULT_ENCODING);
     }
-    
+
+    /// <summary>
+    /// Asynchronously opens a file or creates the file if it does not already exist, appends the specified string to the file using the specified encoding, and then closes the file.
+    /// </summary>
+    /// <param name="contents">The characters to append to the file.</param>
+    /// <param name="encoding">The character encoding to use.</param>
+    /// <param name="cancellationToken">The token to monitor for cancellation requests. The default value is <see cref="CancellationToken.None"/>.</param>
+    /// <returns>A task that represents the asynchronous append operation.</returns>
+    /// <exception cref="OperationCanceledException">The cancellation token was canceled. This exception is stored into the returned task.</exception>
     public Task AppendAllTextAsync(ReadOnlyMemory<char> contents, Encoding? encoding = null, CancellationToken cancellationToken = default)
     {
         InternalFileInfo.Directory?.Create();
@@ -169,19 +310,47 @@ public class FileInfoEx : FileSystemInfoEx
     }
 #endif
 
+    /// <summary>
+    /// Creates, or truncates and overwrites this file, specifying a buffer size
+    /// </summary>
+    /// <param name="bufferSize">The number of bytes buffered for reads and writes to the file</param>
+    /// <returns>A <see cref="FileStream"/> with the specified buffer size that provides read/write access to the file</returns>
+    /// <exception cref="UnauthorizedAccessException" />
+    /// <exception cref="ArgumentException" />
+    /// <exception cref="ArgumentNullException" />
+    /// <exception cref="PathTooLongException" />
+    /// <exception cref="DirectoryNotFoundException"/>
+    /// <exception cref="IOException" />
+    /// <exception cref="NotSupportedException" />
     public FileStream Create(int bufferSize)
     {
         InternalFileInfo.Directory?.Create();
         return File.Create(InternalFileInfo.FullName, bufferSize);
     }
 
+    /// <summary>
+    /// Creates or overwrites this file, specifying the buffer size and options that describe how to create or overwrite the file.
+    /// </summary>
+    /// <param name="bufferSize"></param>
+    /// <param name="options"></param>
+    /// <returns>A <see cref="FileStream"/> with the specified buffer size</returns>
+    /// <exception cref="UnauthorizedAccessException" />
+    /// <exception cref="ArgumentException" />
+    /// <exception cref="ArgumentNullException" />
+    /// <exception cref="PathTooLongException" />
+    /// <exception cref="DirectoryNotFoundException"/>
+    /// <exception cref="IOException" />
+    /// <exception cref="NotSupportedException" />
     public FileStream Create(int bufferSize, FileOptions options)
     {
         InternalFileInfo.Directory?.Create();
         return File.Create(InternalFileInfo.FullName, bufferSize, options);
     }
 
-
+    /// <summary>
+    /// Tries to permanently delete a file
+    /// </summary>
+    /// <returns>Returns whether the operation was successful</returns>
     public bool TryDelete()
     {
         try
