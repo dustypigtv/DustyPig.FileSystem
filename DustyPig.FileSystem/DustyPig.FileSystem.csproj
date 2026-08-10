@@ -7,7 +7,7 @@
 		<Nullable>enable</Nullable>
 		<RootNamespace>System.IO</RootNamespace>
 		<NeutralLanguage>en-US</NeutralLanguage>
-		<NoWarn>$(NoWarn);1591;1570;1573;1574</NoWarn>
+		<NoWarn>$(NoWarn);1591;1570;1573</NoWarn>
 		<Version>1</Version>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	</PropertyGroup>
