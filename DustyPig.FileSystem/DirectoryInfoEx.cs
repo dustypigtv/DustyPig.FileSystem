@@ -13,11 +13,7 @@ public class DirectoryInfoEx : FileSystemInfoEx
 
     public static implicit operator DirectoryInfoEx(DirectoryInfo val) => new(val);
 
-    //public static implicit operator DirectoryInfoEx(string val) => new(val);
-
     public static implicit operator DirectoryInfo(DirectoryInfoEx val) => val.InternalDirectoryInfo;
-
-    //public static implicit operator string(DirectoryInfoEx val) => val.FullName;
 
     public static implicit operator DirectoryInfoEx(Environment.SpecialFolder specialFolder) => new(specialFolder);
 
@@ -25,14 +21,26 @@ public class DirectoryInfoEx : FileSystemInfoEx
     public DirectoryInfo InternalDirectoryInfo => (DirectoryInfo)InternalFileSystemInfo;
 
 
-
+    /// <summary>
+    /// Creates a directory.
+    /// </summary>
+    /// <exception cref="System.IO.IOException">The directory cannot be created.</exception>
     public void Create() => InternalDirectoryInfo.Create();
 
+    /// <summary>Creates a new directory, ensuring it is created with the specified directory security. If the directory already exists, nothing is done.</summary>
+    /// <param name="directoryInfo">The object describing a directory that does not exist in disk yet.</param>
+    /// <param name="directorySecurity">An object that determines the access control and audit security for the directory.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="directoryInfo" /> or <paramref name="directorySecurity" /> is <see langword="null" />.</exception>
+    /// <exception cref="DirectoryNotFoundException">Could not find a part of the path.</exception>
+    /// <exception cref="UnauthorizedAccessException">Access to the path is denied.</exception>
+    /// <remarks>This extension method was added to .NET Core to bring the functionality that was provided by the `System.IO.DirectoryInfo.Create(System.Security.AccessControl.DirectorySecurity)` .NET Framework method.</remarks>
     [SupportedOSPlatform("windows")]
     public void Create(Security.AccessControl.DirectorySecurity directorySecurity) => InternalDirectoryInfo.Create(directorySecurity);
 
+    /// <inheritdoc cref="DirectoryInfo.CreateSubdirectory(string)">
     public DirectoryInfoEx CreateSubdirectory(string path) => InternalDirectoryInfo.CreateSubdirectory(path);
 
+    /
     public void Delete(bool recursive) => InternalDirectoryInfo.Delete(recursive);
 
     public IEnumerable<DirectoryInfoEx> EnumerateDirectories()
